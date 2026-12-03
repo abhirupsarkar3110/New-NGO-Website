@@ -1,0 +1,162 @@
+.navbar {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #dbeafe;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 20px rgba(10, 37, 64, 0.06);
+  width: 100%;
+}
+
+.nav-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2.5rem;
+  height: 80px;
+}
+
+/* Left Side: Logo & Foundation Name */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-logo-placeholder {
+  width: 46px;
+  height: 46px;
+  background: linear-gradient(135deg, #0a2540 0%, #0284c7 100%);
+  color: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+}
+
+.brand-text h1 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0a2540;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.brand-text span {
+  font-size: 0.75rem;
+  color: #475569;
+  font-weight: 600;
+  display: block;
+  white-space: nowrap;
+}
+
+/* Right Side: Navigation Pages & CTA */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  list-style: none;
+  margin-left: auto;
+}
+
+.nav-links li {
+  white-space: nowrap;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #1e293b;
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 0.35rem 0;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: #0284c7;
+  border-bottom-color: #f97316;
+}
+
+.lang-badge {
+  font-size: 0.75rem;
+  background: #eff6ff;
+  color: #0a2540;
+  padding: 0.3rem 0.75rem;
+  border-radius: 99px;
+  font-weight: 700;
+  border: 1px solid #bfdbfe;
+}
+
+.nav-links .btn-donate {
+  display: inline-block;
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 0.65rem 1.4rem;
+  border-radius: 8px;
+  border-bottom: none;
+  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.nav-links .btn-donate:hover {
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.45);
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.75rem;
+  color: #0a2540;
+  cursor: pointer;
+}
+
+@media (max-width: 1080px) {
+  .nav-container {
+    padding: 0 1.25rem;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    position: absolute;
+    top: 80px;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    padding: 1.5rem;
+    gap: 1.15rem;
+    border-bottom: 2px solid #dbeafe;
+    box-shadow: 0 12px 30px rgba(10, 37, 64, 0.12);
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .nav-links .btn-donate {
+    width: 100%;
+    text-align: center;
+  }
+}
