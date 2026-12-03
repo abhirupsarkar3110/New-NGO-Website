@@ -30,21 +30,24 @@
   flex-shrink: 0;
 }
 
-.brand-logo-placeholder {
-  width: 46px;
-  height: 46px;
-  background: linear-gradient(135deg, #0a2540 0%, #0284c7 100%);
-  color: #ffffff;
+.brand-logo {
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 1rem;
+  object-fit: cover;
+  object-position: center;
+  background-color: #ffffff;
+  border: 2px solid #0284c7;
+  box-shadow: 0 4px 12px rgba(10, 37, 64, 0.12);
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+  display: block;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.brand:hover .brand-logo {
+  transform: scale(1.04);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+}
 .brand-text h1 {
   font-size: 1.15rem;
   font-weight: 800;

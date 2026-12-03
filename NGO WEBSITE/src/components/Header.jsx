@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { useLanguage } from '../context/languageContext';
 import './Header.css';
+import Logo from '../assets/LOGO.jpeg';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -38,7 +39,7 @@ export default function Header() {
     <header className="navbar">
       <div className="container nav-container">
         <Link to="/" className="brand" onClick={closeMenu}>
-          <div className="brand-logo-placeholder">SVF</div>
+          <img src={Logo} alt="Sampooran-Vikash Foundation Logo" className="brand-logo" />
           <div className="brand-text">
             <h1>{t.orgName}</h1>
             <span>{t.tagline}</span>
