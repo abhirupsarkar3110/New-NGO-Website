@@ -30,7 +30,6 @@ const galleryImages = [
 export default function Projects() {
   const { lang } = useLanguage();
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
 
   const t = {
     en: {
@@ -49,7 +48,6 @@ export default function Projects() {
       ],
       galleryTitle: 'Activity Photo Gallery',
       gallerySubtitle: 'Browse through 11 snapshots from our field initiatives and community drives.',
-      photoLabel: 'Activity Photo',
       slides: [
         { tag: 'Education', caption: 'School Kit Distribution — Anganwadi Centre, Danapur (Photo 1)' },
         { tag: 'Child Welfare', caption: 'Children Receiving Learning Materials — Danapur, Patna (Photo 2)' },
@@ -81,7 +79,6 @@ export default function Projects() {
       ],
       galleryTitle: 'गतिविधि फोटो गैलरी',
       gallerySubtitle: 'हमारे जमीनी अभियानों और सामुदायिक पहलों की 11 झलकियां देखें।',
-      photoLabel: 'गतिविधि फोटो',
       slides: [
         { tag: 'शिक्षा', caption: 'स्कूल किट वितरण — आंगनवाड़ी केंद्र, दानापुर (फोटो 1)' },
         { tag: 'बाल कल्याण', caption: 'शिक्षण सामग्री प्राप्त करते बच्चे — दानापुर, पटना (फोटो 2)' },
@@ -109,26 +106,23 @@ export default function Projects() {
     setCurrentSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
   };
 
-  // Auto-advance every 4 seconds unless paused
+  // Continuous auto-advance every 3.5s (resets cleanly after manual clicks)
   useEffect(() => {
-    if (isPaused) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % totalSlides);
-    }, 4000);
+    }, 3500);
     return () => clearInterval(timer);
-  }, [isPaused, totalSlides]);
+  }, [currentSlide, totalSlides]);
 
   // Keyboard arrow navigation
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'ArrowRight') nextSlide();
-      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === 'ArrowRight') setCurrentSlide((prev) => (prev + 1) % totalSlides);
+      if (e.key === 'ArrowLeft') setCurrentSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  });
-
-  const activeItem = t.slides[currentSlide];
+  }, [totalSlides]);
 
   return (
     <div>
@@ -150,7 +144,16 @@ export default function Projects() {
       <section className="section">
         <div className="container">
           <div className="card reveal" style={{ borderLeft: '5px solid #0284c7' }}>
-            <span style={{ background: '#dcfce7', color: '#166534', padding: '0.35rem 0.85rem', borderRadius: '99px', fontSize: '0.82rem', fontWeight: 700 }}>
+            <span
+              style={{
+                background: '#dcfce7',
+                color: '#166534',
+                padding: '0.35rem 0.85rem',
+                borderRadius: '99px',
+                fontSize: '0.82rem',
+                fontWeight: 700
+              }}
+            >
               {t.badge}
             </span>
             <h2 style={{ color: 'var(--primary-blue)', margin: '1rem 0 0.75rem' }}>
@@ -164,155 +167,71 @@ export default function Projects() {
             </div>
           </div>
 
-          {/* 11-Image Interactive Slideshow */}
+          {/* 11-Image Automatic Slideshow */}
           <h2 className="section-title reveal" style={{ marginTop: '4.5rem' }}>{t.galleryTitle}</h2>
           <p className="section-subtitle reveal">{t.gallerySubtitle}</p>
 
-          <div
-            className="card reveal"
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-            style={{ padding: '1.25rem', maxWidth: '940px', margin: '0 auto' }}
-          >
-            {/* Main Stage */}
+          <div className="svf-carousel reveal">
+            {/* Top Auto-Advance Progress Bar */}
+            <div key={currentSlide} className="svf-carousel-progress" />
+
+            {/* Slide Counter Pill */}
+            <span className="svf-carousel-counter">
+              {currentSlide + 1} / {totalSlides}
+            </span>
+
+            {/* Horizontal Sliding Track */}
             <div
-              style={{
-                position: 'relative',
-                height: '430px',
-                borderRadius: '12px',
-                overflow: 'hidden',
-                background: 'linear-gradient(135deg, #0a2540 0%, #0284c7 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#ffffff'
-              }}
+              className="svf-carousel-track"
+              style={{ transform: `translateX(-${currentSlide * 100}%)` }}
             >
-              {/* Slide Counter Pill */}
-              <span
-                style={{
-                  position: 'absolute',
-                  top: '1rem',
-                  right: '1rem',
-                  background: 'rgba(10, 37, 64, 0.78)',
-                  color: '#ffffff',
-                  padding: '0.35rem 0.85rem',
-                  borderRadius: '99px',
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
-                  zIndex: 2
-                }}
-              >
-                {currentSlide + 1} / {totalSlides}
-              </span>
-
-              {/* Replace this placeholder block with <img src={activeItem.image} alt={activeItem.caption} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> */}
-              <img
-                src={galleryImages[currentSlide]}
-                alt={activeItem.caption}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'contain',
-                  backgroundColor: '#0a2540'
-                }}
-              />
-
-              {/* Left Arrow */}
-              <button
-                type="button"
-                onClick={prevSlide}
-                aria-label="Previous Photo"
-                style={navBtnStyle('left')}
-              >
-                ‹
-              </button>
-
-              {/* Right Arrow */}
-              <button
-                type="button"
-                onClick={nextSlide}
-                aria-label="Next Photo"
-                style={navBtnStyle('right')}
-              >
-                ›
-              </button>
-
-              {/* Bottom Caption Overlay */}
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  background: 'linear-gradient(to top, rgba(10, 37, 64, 0.94), rgba(10, 37, 64, 0.45), transparent)',
-                  padding: '2.25rem 1.5rem 1.15rem',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  justifyContent: 'space-between',
-                  alignItems: 'flex-end',
-                  gap: '0.75rem'
-                }}
-              >
-                <div>
-                  <span
-                    style={{
-                      display: 'inline-block',
-                      background: '#f59e0b',
-                      color: '#0a2540',
-                      fontSize: '0.74rem',
-                      fontWeight: 800,
-                      padding: '0.2rem 0.65rem',
-                      borderRadius: '99px',
-                      textTransform: 'uppercase',
-                      marginBottom: '0.35rem'
-                    }}
-                  >
-                    {activeItem.tag}
-                  </span>
-                  <p style={{ fontWeight: 700, fontSize: '1.05rem', color: '#ffffff', margin: 0 }}>
-                    {activeItem.caption}
-                  </p>
+              {t.slides.map((slide, idx) => (
+                <div
+                  key={idx}
+                  className={`svf-carousel-slide ${idx === currentSlide ? 'is-active' : ''}`}
+                >
+                  <img
+                    src={galleryImages[idx]}
+                    alt={slide.caption}
+                    className="svf-carousel-img"
+                  />
+                  <div className="svf-carousel-overlay">
+                    <span className="svf-carousel-tag">{slide.tag}</span>
+                    <p className="svf-carousel-caption">{slide.caption}</p>
+                  </div>
                 </div>
-              </div>
+              ))}
             </div>
 
-            {/* 11-Thumbnail Selector Strip */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(11, minmax(56px, 1fr))',
-                gap: '0.5rem',
-                marginTop: '1rem',
-                overflowX: 'auto',
-                paddingBottom: '0.25rem'
-              }}
+            {/* Left & Right Arrows */}
+            <button
+              type="button"
+              onClick={prevSlide}
+              aria-label="Previous Photo"
+              className="svf-carousel-arrow prev"
             >
-              {t.slides.map((slide, idx) => {
-                const isActive = idx === currentSlide;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setCurrentSlide(idx)}
-                    title={slide.caption}
-                    style={{
-                      height: '52px',
-                      borderRadius: '8px',
-                      border: isActive ? '2.5px solid #f97316' : '1px solid #cbd5e1',
-                      background: isActive ? '#0a2540' : '#eff6ff',
-                      color: isActive ? '#ffffff' : '#0a2540',
-                      fontWeight: 800,
-                      fontSize: '0.85rem',
-                      cursor: 'pointer',
-                      transform: isActive ? 'translateY(-2px)' : 'none',
-                      transition: 'all 0.2s ease'
-                    }}
-                  >
-                    {idx + 1}
-                  </button>
-                );
-              })}
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={nextSlide}
+              aria-label="Next Photo"
+              className="svf-carousel-arrow next"
+            >
+              ›
+            </button>
+
+            {/* Bottom Dot Indicators */}
+            <div className="svf-carousel-dots">
+              {t.slides.map((slide, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setCurrentSlide(idx)}
+                  aria-label={slide.caption}
+                  className={`svf-carousel-dot ${idx === currentSlide ? 'active' : ''}`}
+                />
+              ))}
             </div>
           </div>
 
@@ -325,28 +244,4 @@ export default function Projects() {
       </section>
     </div>
   );
-}
-
-function navBtnStyle(side) {
-  return {
-    position: 'absolute',
-    top: '50%',
-    [side]: '1rem',
-    transform: 'translateY(-50%)',
-    width: '44px',
-    height: '44px',
-    borderRadius: '50%',
-    border: 'none',
-    background: 'rgba(255, 255, 255, 0.9)',
-    color: '#0a2540',
-    fontSize: '1.65rem',
-    fontWeight: 800,
-    lineHeight: 1,
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: '0 4px 14px rgba(0, 0, 0, 0.25)',
-    zIndex: 2
-  };
 }
