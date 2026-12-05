@@ -1,20 +1,46 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/languageContext';
+import { addDonation, getPaymentConfig } from '../utils/svfStore';
 
 export default function Donate() {
+  const { lang } = useLanguage();
+
+  const [paymentConfig, setPaymentConfig] = useState({
+    upiId: 'sampooranfoundation@sbi',
+    payeeName: 'Sampooran-Vikash Foundation',
+    accountName: 'Sampooran-Vikash Foundation',
+    accountNumber: '000000000000',
+    ifsc: 'SBIN0000000',
+    bankName: 'State Bank of India',
+    branch: 'Patna, Bihar'
+  });
+
   const [frequency, setFrequency] = useState('once');
   const [amount, setAmount] = useState('1000');
+  const [focusArea, setFocusArea] = useState('General Welfare');
+  const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [donorName, setDonorName] = useState('');
+  const [donorEmail, setDonorEmail] = useState('');
+  const [donorPhone, setDonorPhone] = useState('');
+  const [donorPan, setDonorPan] = useState('');
+  const [utrNumber, setUtrNumber] = useState('');
+  const [copiedText, setCopiedText] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
-  const [submitted, setSubmitted] = useState(false);
-  const { lang } = useLanguage();
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [submittedRecord, setSubmittedRecord] = useState(null);
+
+  useEffect(() => {
+    getPaymentConfig().then((cfg) => setPaymentConfig(cfg));
+  }, []);
 
   const t = {
     en: {
       heroTag: 'Transform Lives Today',
       heroTitle1: 'Your Kindness Powers ',
       heroTitleHighlight: 'Real Grassroots Change',
-      heroLead: 'Support Sampooran-Vikash Foundation (Section 8 Non-Profit) in delivering education, healthcare, and sustainable livelihoods across India.',
+      heroLead:
+        'Support Sampooran-Vikash Foundation (Section 8 Non-Profit) in delivering education, healthcare, and sustainable livelihoods across India.',
       slides: [
         {
           badge: 'Education & Child Welfare',
@@ -33,11 +59,14 @@ export default function Donate() {
         }
       ],
       upiTitle: 'Direct UPI & Bank Transfer',
-      qrPlaceholder: '[Official SVF UPI QR Code]',
       upiLabel: 'UPI ID:',
-      upiStatus: 'To be updated by SVF',
+      copyBtn: 'Copy',
+      copiedBtn: 'Copied!',
+      openUpiBtn: 'Open UPI App to Pay',
       accNameLabel: 'Account Name:',
-      accName: 'Sampooran-Vikash Foundation',
+      accNoLabel: 'Account No.:',
+      ifscLabel: 'IFSC Code:',
+      bankLabel: 'Bank & Branch:',
       statusLabel: 'Status:',
       statusVal: 'Section 8 Non-Profit Organization',
       receiptLabel: 'Receipt Support:',
@@ -52,20 +81,27 @@ export default function Donate() {
         { value: '5000', label: '₹5,000', note: 'Skill Workshop Sponsor' }
       ],
       thankYouTitle: 'Thank you',
-      thankYouMsg1: 'Your contribution pledge of',
-      thankYouMsg2: 'has been noted. Please complete the payment via the official UPI QR or bank details on the left and share your transaction ID at',
-      thankYouMsg3: 'for your acknowledgement receipt.',
-      phAmount: 'Custom Amount in INR (₹)',
-      phName: 'Donor Full Name',
-      phEmail: 'Email Address (for receipt)',
-      phPhone: 'Phone / WhatsApp Number',
-      submitBtn: (freq, amt) => `♥ Complete ${freq === 'monthly' ? 'Monthly ' : ''}Donation of ₹${amt}`
+      thankYouMsg1: 'Your contribution of',
+      thankYouMsg2: 'with Transaction / UTR ID',
+      thankYouMsg3: 'has been recorded for verification. An acknowledgement receipt will be emailed to',
+      donateAgainBtn: 'Make Another Contribution',
+      phAmount: 'Custom Amount in INR (₹) *',
+      phName: 'Donor Full Name *',
+      phEmail: 'Email Address (for receipt) *',
+      phPhone: 'Phone / WhatsApp Number *',
+      phPan: 'PAN Number (Optional, e.g. ABCDE1234F)',
+      phUtr: 'Transaction / UPI Ref / UTR Number *',
+      submitBtn: (freq, amt, busy) =>
+        busy
+          ? 'Recording Contribution...'
+          : `♥ Submit ${freq === 'monthly' ? 'Monthly ' : ''}Donation of ₹${amt || 0}`
     },
     hi: {
       heroTag: 'आज ही जीवन में बदलाव लाएं',
       heroTitle1: 'आपकी उदारता लाती है ',
       heroTitleHighlight: 'वास्तविक जमीनी परिवर्तन',
-      heroLead: 'पूरे भारत में शिक्षा, स्वास्थ्य सेवा और सतत आजीविका पहुंचाने में संपूर्ण-विकास फाउंडेशन (धारा 8 गैर-लाभकारी संस्था) का सहयोग करें।',
+      heroLead:
+        'पूरे भारत में शिक्षा, स्वास्थ्य सेवा और सतत आजीविका पहुंचाने में संपूर्ण-विकास फाउंडेशन (धारा 8 गैर-लाभकारी संस्था) का सहयोग करें।',
       slides: [
         {
           badge: 'शिक्षा एवं बाल कल्याण',
@@ -84,11 +120,14 @@ export default function Donate() {
         }
       ],
       upiTitle: 'सीधा UPI एवं बैंक ट्रांसफर',
-      qrPlaceholder: '[आधिकारिक SVF UPI QR कोड]',
       upiLabel: 'UPI आईडी:',
-      upiStatus: 'SVF द्वारा शीघ्र अपडेट किया जाएगा',
+      copyBtn: 'कॉपी करें',
+      copiedBtn: 'कॉपी हो गया!',
+      openUpiBtn: 'UPI ऐप खोलें',
       accNameLabel: 'खाता नाम:',
-      accName: 'Sampooran-Vikash Foundation',
+      accNoLabel: 'खाता संख्या:',
+      ifscLabel: 'IFSC कोड:',
+      bankLabel: 'बैंक एवं शाखा:',
       statusLabel: 'स्थिति:',
       statusVal: 'धारा 8 गैर-लाभकारी संस्था',
       receiptLabel: 'रसीद सहायता:',
@@ -104,13 +143,19 @@ export default function Donate() {
       ],
       thankYouTitle: 'धन्यवाद',
       thankYouMsg1: 'आपका',
-      thankYouMsg2: 'का योगदान संकल्प दर्ज कर लिया गया है। कृपया बाईं ओर दिए गए आधिकारिक UPI QR या बैंक विवरण के माध्यम से भुगतान पूरा करें और पावती रसीद के लिए अपनी ट्रांजेक्शन आईडी',
-      thankYouMsg3: 'पर साझा करें।',
-      phAmount: 'कस्टम राशि (₹ INR में)',
-      phName: 'दानदाता का पूरा नाम',
-      phEmail: 'ईमेल पता (रसीद के लिए)',
-      phPhone: 'फ़ोन / व्हाट्सएप नंबर',
-      submitBtn: (freq, amt) => `♥ ₹${amt} का ${freq === 'monthly' ? 'मासिक ' : ''}दान पूरा करें`
+      thankYouMsg2: 'का योगदान (ट्रांजेक्शन / UTR आईडी:',
+      thankYouMsg3: ') सत्यापन के लिए दर्ज कर लिया गया है। पावती रसीद आपके ईमेल पर भेजी जाएगी:',
+      donateAgainBtn: 'एक और योगदान करें',
+      phAmount: 'कस्टम राशि (₹ INR में) *',
+      phName: 'दानदाता का पूरा नाम *',
+      phEmail: 'ईमेल पता (रसीद के लिए) *',
+      phPhone: 'फ़ोन / व्हाट्सएप नंबर *',
+      phPan: 'पैन नंबर (वैकल्पिक)',
+      phUtr: 'ट्रांजेक्शन / UPI रेफरेंस / UTR नंबर *',
+      submitBtn: (freq, amt, busy) =>
+        busy
+          ? 'योगदान दर्ज हो रहा है...'
+          : `♥ ₹${amt || 0} का ${freq === 'monthly' ? 'मासिक ' : ''}दान दर्ज करें`
     }
   }[lang];
 
@@ -121,6 +166,63 @@ export default function Donate() {
     return () => clearInterval(timer);
   }, [t.slides.length]);
 
+  const numericAmount = Number(amount) > 0 ? Number(amount) : 0;
+
+  const upiUri = (() => {
+    const params = new URLSearchParams({
+      pa: paymentConfig.upiId,
+      pn: paymentConfig.payeeName,
+      am: numericAmount.toFixed(2),
+      cu: 'INR',
+      tn: `SVF ${focusArea}`
+    });
+    return `upi://pay?${params.toString()}`;
+  })();
+
+  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
+    upiUri
+  )}`;
+
+  const handleCopy = (value, key) => {
+    navigator.clipboard.writeText(value);
+    setCopiedText(key);
+    setTimeout(() => setCopiedText(''), 2000);
+  };
+
+  const handleDonationSubmit = async (e) => {
+    e.preventDefault();
+    if (!numericAmount || submitting) return;
+
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const saved = await addDonation({
+        fullName: donorName,
+        email: donorEmail,
+        phone: donorPhone,
+        pan: donorPan.trim().toUpperCase(),
+        amount: numericAmount,
+        frequency: frequency === 'monthly' ? 'Monthly' : 'One-Time',
+        focusArea,
+        paymentMethod,
+        utrNumber: utrNumber.trim()
+      });
+      setSubmittedRecord(saved);
+    } catch (err) {
+      setSubmitError(
+        err.message || 'Unable to connect to server. Please ensure the backend API is running.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleReset = () => {
+    setSubmittedRecord(null);
+    setUtrNumber('');
+    setSubmitError('');
+  };
+
   return (
     <div>
       {/* Top Banner */}
@@ -130,9 +232,12 @@ export default function Donate() {
           <div className="welfare-hero-content" style={{ padding: '3.25rem 0' }}>
             <span className="hero-tag">{t.heroTag}</span>
             <h1 className="hero-heading" style={{ fontSize: '2.45rem' }}>
-              {t.heroTitle1}<span>{t.heroTitleHighlight}</span>
+              {t.heroTitle1}
+              <span>{t.heroTitleHighlight}</span>
             </h1>
-            <p className="hero-lead" style={{ marginBottom: 0 }}>{t.heroLead}</p>
+            <p className="hero-lead" style={{ marginBottom: 0 }}>
+              {t.heroLead}
+            </p>
           </div>
         </div>
       </section>
@@ -141,7 +246,7 @@ export default function Donate() {
       <section className="section">
         <div className="container">
           <div className="grid-2" style={{ alignItems: 'start' }}>
-            {/* Left Column: Auto-Rotating Welfare Impact Story + Official UPI/Bank */}
+            {/* Left Column: Auto-Rotating Welfare Impact Story + Live UPI/Bank */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
               <div
                 className="card reveal-left"
@@ -155,7 +260,16 @@ export default function Donate() {
                 }}
               >
                 <div>
-                  <span style={{ background: 'rgba(245, 158, 11, 0.2)', color: '#fbbf24', padding: '0.3rem 0.8rem', borderRadius: '99px', fontSize: '0.78rem', fontWeight: 700 }}>
+                  <span
+                    style={{
+                      background: 'rgba(245, 158, 11, 0.2)',
+                      color: '#fbbf24',
+                      padding: '0.3rem 0.8rem',
+                      borderRadius: '99px',
+                      fontSize: '0.78rem',
+                      fontWeight: 700
+                    }}
+                  >
                     {t.slides[slideIndex].badge}
                   </span>
                   <h2 style={{ fontSize: '1.55rem', margin: '1rem 0 0.75rem', lineHeight: 1.3 }}>
@@ -188,32 +302,112 @@ export default function Donate() {
                 </div>
               </div>
 
-              {/* Official UPI & Bank Card */}
+              {/* Official UPI & Bank Card (Synced with Admin Panel / SQL Database) */}
               <div className="card reveal-left" style={{ background: '#eff6ff', borderColor: '#bfdbfe' }}>
                 <h3 style={{ color: '#0a2540', marginBottom: '0.85rem' }}>{t.upiTitle}</h3>
-                <div style={{ background: '#ffffff', border: '2px dashed #60a5fa', borderRadius: '10px', padding: '1.5rem', textAlign: 'center', marginBottom: '1rem' }}>
-                  <div style={{ width: '150px', height: '150px', margin: '0 auto 0.75rem', background: '#f1f5f9', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.82rem', color: '#475569' }}>
-                    {t.qrPlaceholder}
-                  </div>
-                  <p style={{ fontWeight: 700, color: '#0a2540', fontSize: '0.92rem' }}>
-                    {t.upiLabel} <span style={{ color: '#0284c7' }}>{t.upiStatus}</span>
+                <div
+                  style={{
+                    background: '#ffffff',
+                    border: '2px dashed #60a5fa',
+                    borderRadius: '10px',
+                    padding: '1.35rem',
+                    textAlign: 'center',
+                    marginBottom: '1rem'
+                  }}
+                >
+                  <img
+                    src={qrImageUrl}
+                    alt="Official SVF UPI QR Code"
+                    style={{
+                      width: '170px',
+                      height: '170px',
+                      margin: '0 auto 0.75rem',
+                      display: 'block',
+                      borderRadius: '8px'
+                    }}
+                  />
+                  <p
+                    style={{
+                      fontWeight: 700,
+                      color: '#0a2540',
+                      fontSize: '0.92rem',
+                      marginBottom: '0.6rem'
+                    }}
+                  >
+                    {t.upiLabel} <span style={{ color: '#0284c7' }}>{paymentConfig.upiId}</span>{' '}
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(paymentConfig.upiId, 'upi')}
+                      style={copyBtnStyle}
+                    >
+                      {copiedText === 'upi' ? t.copiedBtn : t.copyBtn}
+                    </button>
                   </p>
+                  <a
+                    href={upiUri}
+                    className="btn btn-primary"
+                    style={{ padding: '0.55rem 1.1rem', fontSize: '0.86rem' }}
+                  >
+                    {t.openUpiBtn} (₹{numericAmount.toLocaleString('en-IN')})
+                  </a>
                 </div>
-                <p style={{ fontSize: '0.9rem', color: '#334155', lineHeight: 1.7 }}>
-                  <strong>{t.accNameLabel}</strong> {t.accName}<br />
-                  <strong>{t.statusLabel}</strong> {t.statusVal}<br />
-                  <strong>{t.receiptLabel}</strong> sampooranfoundation@gmail.com
-                </p>
+
+                <div style={{ fontSize: '0.9rem', color: '#334155', lineHeight: 1.8 }}>
+                  <div>
+                    <strong>{t.accNameLabel}</strong> {paymentConfig.accountName}
+                  </div>
+                  <div>
+                    <strong>{t.accNoLabel}</strong> {paymentConfig.accountNumber}{' '}
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(paymentConfig.accountNumber, 'acc')}
+                      style={copyBtnStyle}
+                    >
+                      {copiedText === 'acc' ? t.copiedBtn : t.copyBtn}
+                    </button>
+                  </div>
+                  <div>
+                    <strong>{t.ifscLabel}</strong> {paymentConfig.ifsc}{' '}
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(paymentConfig.ifsc, 'ifsc')}
+                      style={copyBtnStyle}
+                    >
+                      {copiedText === 'ifsc' ? t.copiedBtn : t.copyBtn}
+                    </button>
+                  </div>
+                  <div>
+                    <strong>{t.bankLabel}</strong> {paymentConfig.bankName}, {paymentConfig.branch}
+                  </div>
+                  <div>
+                    <strong>{t.statusLabel}</strong> {t.statusVal}
+                  </div>
+                  <div>
+                    <strong>{t.receiptLabel}</strong> sampooranfoundation@gmail.com
+                  </div>
+                </div>
               </div>
             </div>
 
             {/* Right Column: Interactive Donation Box */}
             <div className="card reveal-right" style={{ borderTop: '5px solid #f59e0b' }}>
               <h2 style={{ color: '#0a2540', marginBottom: '0.4rem' }}>{t.boxTitle}</h2>
-              <p style={{ color: '#475569', fontSize: '0.92rem', marginBottom: '1.25rem' }}>{t.boxSubtitle}</p>
+              <p style={{ color: '#475569', fontSize: '0.92rem', marginBottom: '1.25rem' }}>
+                {t.boxSubtitle}
+              </p>
 
               {/* Frequency Toggle */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', background: '#f1f5f9', padding: '0.35rem', borderRadius: '8px', marginBottom: '1.35rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '0.5rem',
+                  background: '#f1f5f9',
+                  padding: '0.35rem',
+                  borderRadius: '8px',
+                  marginBottom: '1.35rem'
+                }}
+              >
                 <button
                   type="button"
                   onClick={() => setFrequency('once')}
@@ -247,7 +441,14 @@ export default function Donate() {
               </div>
 
               {/* Impact Tier Pills */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1.35rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '0.75rem',
+                  marginBottom: '1.35rem'
+                }}
+              >
                 {t.tiers.map((tier) => (
                   <button
                     key={tier.value}
@@ -263,26 +464,46 @@ export default function Donate() {
                       transition: 'all 0.2s'
                     }}
                   >
-                    <div style={{ fontWeight: 800, color: '#0a2540', fontSize: '1.05rem' }}>{tier.label}</div>
-                    <div style={{ fontSize: '0.78rem', color: '#0284c7', fontWeight: 600 }}>{tier.note}</div>
+                    <div style={{ fontWeight: 800, color: '#0a2540', fontSize: '1.05rem' }}>
+                      {tier.label}
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: '#0284c7', fontWeight: 600 }}>
+                      {tier.note}
+                    </div>
                   </button>
                 ))}
               </div>
 
-              {submitted ? (
-                <div style={{ padding: '1.25rem', background: '#dcfce7', color: '#166534', borderRadius: '8px' }}>
-                  <strong>{t.thankYouTitle}{donorName ? `, ${donorName}` : ''}!</strong>
-                  <p style={{ marginTop: '0.4rem', fontSize: '0.92rem' }}>
-                    {t.thankYouMsg1} <strong>₹{amount}</strong> {t.thankYouMsg2}{' '}
-                    <strong>sampooranfoundation@gmail.com</strong> {t.thankYouMsg3}
+              {submittedRecord ? (
+                <div
+                  style={{
+                    padding: '1.35rem',
+                    background: '#dcfce7',
+                    color: '#166534',
+                    borderRadius: '8px'
+                  }}
+                >
+                  <strong>
+                    {t.thankYouTitle}
+                    {donorName ? `, ${donorName}` : ''}!
+                  </strong>
+                  {submittedRecord.receiptCode && (
+                    <div style={{ fontSize: '0.84rem', fontWeight: 700, marginTop: '0.35rem' }}>
+                      Reference ID: {submittedRecord.receiptCode}
+                    </div>
+                  )}
+                  <p style={{ marginTop: '0.5rem', marginBottom: '1rem', fontSize: '0.92rem' }}>
+                    {t.thankYouMsg1} <strong>₹{numericAmount.toLocaleString('en-IN')}</strong>{' '}
+                    {t.thankYouMsg2} <strong>{submittedRecord.utrNumber}</strong> {t.thankYouMsg3}{' '}
+                    <strong>{donorEmail}</strong>.
                   </p>
+                  <button type="button" className="btn btn-primary" onClick={handleReset}>
+                    {t.donateAgainBtn}
+                  </button>
                 </div>
               ) : (
                 <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setSubmitted(true);
-                  }}
+                  onSubmit={handleDonationSubmit}
                   style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}
                 >
                   <input
@@ -294,6 +515,22 @@ export default function Donate() {
                     required
                     style={inputStyle}
                   />
+
+                  <select
+                    value={focusArea}
+                    onChange={(e) => setFocusArea(e.target.value)}
+                    style={inputStyle}
+                  >
+                    <option value="General Welfare">Where Most Needed (General Welfare)</option>
+                    <option value="Education & Child Welfare">Education & Child Welfare</option>
+                    <option value="Healthcare & Nutrition">Healthcare & Nutrition</option>
+                    <option value="Women Empowerment">Women Empowerment</option>
+                    <option value="Skill Development & Livelihood">
+                      Skill Development & Livelihood
+                    </option>
+                    <option value="Environmental Protection">Environmental Protection</option>
+                  </select>
+
                   <input
                     type="text"
                     value={donorName}
@@ -302,10 +539,71 @@ export default function Donate() {
                     required
                     style={inputStyle}
                   />
-                  <input type="email" placeholder={t.phEmail} required style={inputStyle} />
-                  <input type="tel" placeholder={t.phPhone} required style={inputStyle} />
-                  <button type="submit" className="btn btn-donate" style={{ fontSize: '1.05rem', padding: '0.95rem' }}>
-                    {t.submitBtn(frequency, amount)}
+                  <input
+                    type="email"
+                    value={donorEmail}
+                    onChange={(e) => setDonorEmail(e.target.value)}
+                    placeholder={t.phEmail}
+                    required
+                    style={inputStyle}
+                  />
+                  <input
+                    type="tel"
+                    value={donorPhone}
+                    onChange={(e) => setDonorPhone(e.target.value)}
+                    placeholder={t.phPhone}
+                    required
+                    style={inputStyle}
+                  />
+                  <input
+                    type="text"
+                    maxLength="10"
+                    value={donorPan}
+                    onChange={(e) => setDonorPan(e.target.value.toUpperCase())}
+                    placeholder={t.phPan}
+                    style={inputStyle}
+                  />
+
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    style={inputStyle}
+                  >
+                    <option value="UPI">UPI (GPay / PhonePe / Paytm / BHIM)</option>
+                    <option value="Bank Transfer">Direct Bank Transfer (NEFT / IMPS / RTGS)</option>
+                  </select>
+
+                  <input
+                    type="text"
+                    value={utrNumber}
+                    onChange={(e) => setUtrNumber(e.target.value)}
+                    placeholder={t.phUtr}
+                    required
+                    style={inputStyle}
+                  />
+
+                  {submitError && (
+                    <div
+                      style={{
+                        background: '#fee2e2',
+                        color: '#991b1b',
+                        padding: '0.65rem 0.85rem',
+                        borderRadius: '8px',
+                        fontSize: '0.88rem',
+                        fontWeight: 600
+                      }}
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn btn-donate"
+                    style={{ fontSize: '1.05rem', padding: '0.95rem' }}
+                  >
+                    {t.submitBtn(frequency, amount, submitting)}
                   </button>
                 </form>
               )}
@@ -323,4 +621,16 @@ const inputStyle = {
   border: '1px solid #cbd5e1',
   fontSize: '0.95rem',
   width: '100%'
+};
+
+const copyBtnStyle = {
+  marginLeft: '0.4rem',
+  padding: '0.15rem 0.55rem',
+  fontSize: '0.76rem',
+  fontWeight: 700,
+  borderRadius: '5px',
+  border: '1px solid #93c5fd',
+  background: '#ffffff',
+  color: '#0a2540',
+  cursor: 'pointer'
 };

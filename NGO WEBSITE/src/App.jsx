@@ -10,8 +10,9 @@ import GetInvolved from './pages/GetInvolved';
 import Donate from './pages/Donate';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { LanguageProvider, useLanguage } from './context/languageContext';
+import Admin from './pages/Admin';
 
-function RouteEffects() {
+function AppLayout() {
   const { pathname } = useLocation();
   const { lang } = useLanguage();
 
@@ -21,28 +22,30 @@ function RouteEffects() {
 
   useScrollReveal(`${pathname}-${lang}`);
 
-  return null;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <Header />
+      <main key={pathname} className="page-transition" style={{ flex: 1 }}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/focus-areas" element={<FocusAreas />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/get-involved" element={<GetInvolved />} />
+          <Route path="/donate" element={<Donate />} />
+          <Route path="/admin" element={<Admin />} />
+        </Routes>
+      </main>
+      <Footer />
+    </div>
+  );
 }
 
 export default function App() {
   return (
     <LanguageProvider>
       <Router>
-        <RouteEffects />
-        <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-          <Header />
-          <main style={{ flex: 1 }}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/focus-areas" element={<FocusAreas />} />
-              <Route path="/projects" element={<Projects />} />
-              <Route path="/get-involved" element={<GetInvolved />} />
-              <Route path="/donate" element={<Donate />} />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
+        <AppLayout />
       </Router>
     </LanguageProvider>
   );

@@ -17,17 +17,28 @@
   --shadow-card: 0 10px 30px -5px rgba(10, 37, 64, 0.07), 0 4px 10px -2px rgba(10, 37, 64, 0.04);
   --shadow-hover: 0 20px 40px -10px rgba(2, 132, 199, 0.16);
 
-  /* Aliases used by About.jsx, FocusAreas.jsx, Projects.jsx, and GetInvolved.jsx */
+  /* Aliases used across pages */
   --primary-blue: #0a2540;
   --secondary-blue: #0284c7;
   --light-blue-bg: #eff6ff;
   --accent-amber: #f59e0b;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background-color: #bae6fd;
+  color: var(--navy-deep);
 }
 
 body {
@@ -35,7 +46,13 @@ body {
   color: var(--text-dark);
   background-color: var(--bg-canvas);
   line-height: 1.65;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue-cerulean);
+  outline-offset: 2px;
 }
 
 .container {
@@ -82,7 +99,7 @@ body {
   font-size: 1.05rem;
 }
 
-/* === Buttons === */
+/* ================= BUTTONS ================= */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -109,6 +126,18 @@ body {
   box-shadow: 0 10px 24px rgba(2, 132, 199, 0.35);
 }
 
+@keyframes donatePulse {
+  0% {
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4), 0 0 0 0 rgba(249, 115, 22, 0.45);
+  }
+  70% {
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4), 0 0 0 11px rgba(249, 115, 22, 0);
+  }
+  100% {
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4), 0 0 0 0 rgba(249, 115, 22, 0);
+  }
+}
+
 .btn-donate {
   position: relative;
   overflow: hidden;
@@ -116,12 +145,34 @@ body {
   color: var(--white) !important;
   font-weight: 700;
   box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+  animation: donatePulse 3.2s infinite;
+}
+
+.btn-donate::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  transition: left 0.55s ease;
 }
 
 .btn-donate:hover {
+  animation: none;
   background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
   transform: translateY(-2px);
   box-shadow: 0 10px 26px rgba(234, 88, 12, 0.5);
+}
+
+.btn-donate:hover::after {
+  left: 130%;
 }
 
 .btn-outline {
@@ -136,16 +187,16 @@ body {
   color: var(--white);
 }
 
-/* === Grids & Cards === */
+/* ================= GRIDS & CARDS ================= */
 .grid-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
   gap: 2rem;
 }
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
   gap: 2.5rem;
 }
 
@@ -183,10 +234,14 @@ body {
   transform: scaleX(1);
 }
 
-/* === Marquee / Impact Ticker Strip === */
+/* ================= MARQUEE / IMPACT TICKER ================= */
 @keyframes marqueeScroll {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 .welfare-ticker {
@@ -210,11 +265,17 @@ body {
   animation-play-state: paused;
 }
 
-/* === Hero Banner === */
+/* ================= HERO BANNER ================= */
 @keyframes heroZoomSlow {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @keyframes textRevealUp {
@@ -241,7 +302,12 @@ body {
 .welfare-hero-bg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(125deg, rgba(10, 37, 64, 0.94) 0%, rgba(15, 76, 129, 0.86) 55%, rgba(2, 132, 199, 0.8) 100%);
+  background: linear-gradient(
+    125deg,
+    rgba(10, 37, 64, 0.94) 0%,
+    rgba(15, 76, 129, 0.86) 55%,
+    rgba(2, 132, 199, 0.8) 100%
+  );
   animation: heroZoomSlow 18s ease-in-out infinite;
   z-index: 1;
 }
@@ -297,18 +363,26 @@ body {
   animation: textRevealUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
 }
 
-/* === Scroll-Reveal Animations === */
+/* ================= SCROLL-REVEAL ANIMATIONS ================= */
 .reveal,
 .reveal-left,
 .reveal-right {
   opacity: 0;
   transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.reveal { transform: translateY(28px); }
-.reveal-left { transform: translateX(-28px); }
-.reveal-right { transform: translateX(28px); }
+.reveal {
+  transform: translateY(28px);
+}
+
+.reveal-left {
+  transform: translateX(-28px);
+}
+
+.reveal-right {
+  transform: translateX(28px);
+}
 
 .reveal.visible,
 .reveal-left.visible,
@@ -317,11 +391,19 @@ body {
   transform: translate(0, 0);
 }
 
-.delay-1 { transition-delay: 0.1s; }
-.delay-2 { transition-delay: 0.2s; }
-.delay-3 { transition-delay: 0.3s; }
+.delay-1 {
+  transition-delay: 0.1s;
+}
 
-/* === Welfare Cause Cards === */
+.delay-2 {
+  transition-delay: 0.2s;
+}
+
+.delay-3 {
+  transition-delay: 0.3s;
+}
+
+/* ================= WELFARE CAUSE CARDS ================= */
 .cause-card {
   background: #ffffff;
   border-radius: 14px;
@@ -330,12 +412,13 @@ body {
   box-shadow: 0 10px 28px rgba(10, 37, 64, 0.07);
   display: flex;
   flex-direction: column;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .cause-card:hover {
   transform: translateY(-6px);
   box-shadow: 0 18px 36px rgba(2, 132, 199, 0.16);
+  border-color: #93c5fd;
 }
 
 .cause-banner {
@@ -379,36 +462,15 @@ body {
   height: 100%;
   background: linear-gradient(90deg, #0284c7, #f59e0b);
   border-radius: 99px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
 }
 
-@media (max-width: 768px) {
-  .grid-2 {
-    grid-template-columns: 1fr;
-  }
-  .section {
-    padding: 3.25rem 0;
-  }
+.cause-card.visible .progress-fill {
+  transform: scaleX(1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .welfare-ticker-track,
-  .welfare-hero-bg,
-  .hero-tag,
-  .hero-heading,
-  .hero-lead,
-  .hero-cta-group {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .reveal,
-  .reveal-left,
-  .reveal-right {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
 /* ================= AUTOMATIC GALLERY CAROUSEL ================= */
 .svf-carousel {
   position: relative;
@@ -578,8 +640,42 @@ body {
   background: #f97316;
 }
 
+/* ================= PAGE TRANSITIONS & SCROLL BAR ================= */
+@keyframes pageFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition {
+  animation: pageFadeSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.scroll-progress-bar {
+  position: fixed;
+  top: 80px;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #0284c7, #f97316);
+  z-index: 999;
+  transition: width 0.1s linear;
+}
+
 /* ================= RESPONSIVE BREAKPOINTS ================= */
 @media (max-width: 768px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding: 3.25rem 0;
+  }
+
   .svf-carousel {
     height: 350px;
   }
@@ -617,5 +713,35 @@ body {
 
   .svf-carousel-arrow.next {
     right: 0.6rem;
+  }
+}
+
+/* ================= ACCESSIBILITY: REDUCED MOTION ================= */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .welfare-ticker-track,
+  .welfare-hero-bg,
+  .hero-tag,
+  .hero-heading,
+  .hero-lead,
+  .hero-cta-group,
+  .btn-donate,
+  .svf-carousel-progress,
+  .page-transition {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .reveal,
+  .reveal-left,
+  .reveal-right,
+  .progress-fill {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
