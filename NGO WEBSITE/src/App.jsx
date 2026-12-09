@@ -11,6 +11,7 @@ import Donate from './pages/Donate';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { LanguageProvider, useLanguage } from './context/languageContext';
 import Admin from './pages/Admin';
+import TrustPage from './pages/TrustPage';
 
 function AppLayout() {
   const { pathname } = useLocation();
@@ -27,6 +28,7 @@ function AppLayout() {
       <Header />
       <main key={pathname} className="page-transition" style={{ flex: 1 }}>
         <Routes>
+          <Route path='/trust' element={<TrustPage />} />
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/focus-areas" element={<FocusAreas />} />

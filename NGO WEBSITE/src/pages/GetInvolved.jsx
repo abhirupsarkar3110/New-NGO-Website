@@ -5,8 +5,8 @@ export default function GetInvolved() {
   const [csrSubmitted, setCsrSubmitted] = useState(false);
   const { lang } = useLanguage();
 
-  const VOLUNTEER_GOOGLE_FORM_URL = 'https://forms.google.com/';
-  const MEMBERSHIP_GOOGLE_FORM_URL = 'https://forms.google.com/';
+  const VOLUNTEER_GOOGLE_FORM_URL = 'https://forms.gle/v3AYn4SaTobmJWWY6';
+  const MEMBERSHIP_GOOGLE_FORM_URL = 'https://forms.gle/v3AYn4SaTobmJWWY6';
 
   const t = {
     en: {
@@ -32,7 +32,21 @@ export default function GetInvolved() {
       phPerson: 'Contact Person & Designation',
       phEmail: 'Official Email Address',
       phFocus: 'Focus Area of Interest (Education, Health, Skill Development...)',
-      submitBtn: 'Submit CSR Inquiry'
+      submitBtn: 'Submit CSR Inquiry',
+      benefits: {
+        csrHeading: 'For CSR Partners',
+        csrItems: [
+          'MCA-registered implementing agency (CSR-1)',
+          'Projects aligned to Schedule VII',
+          'Geo-tagged evidence and beneficiary data for CSR reporting'
+        ],
+        donorHeading: 'For Individual Donors',
+        donorItems: [
+          'Tax deduction under Section 80G',
+          'Donation receipt and Form 10BE certificate',
+          'Governed by a Board under the Companies Act'
+        ]
+      }
     },
     hi: {
       heroTag: 'हमारे साथ हाथ मिलाएं',
@@ -57,7 +71,21 @@ export default function GetInvolved() {
       phPerson: 'संपर्क व्यक्ति एवं पदनाम',
       phEmail: 'आधिकारिक ईमेल पता',
       phFocus: 'रुचि का प्रमुख क्षेत्र (शिक्षा, स्वास्थ्य, कौशल विकास...)',
-      submitBtn: 'CSR अनुरोध सबमिट करें'
+      submitBtn: 'CSR अनुरोध सबमिट करें',
+      benefits: {
+        csrHeading: 'CSR साझेदारों के लिए (For CSR Partners)',
+        csrItems: [
+          'MCA-पंजीकृत कार्यान्वयन एजेंसी (CSR-1)',
+          'अनुसूची VII (Schedule VII) के अनुरूप परियोजनाएं',
+          'CSR रिपोर्टिंग के लिए जियो-टैग्ड प्रमाण और लाभार्थी डेटा'
+        ],
+        donorHeading: 'व्यक्तिगत दाताओं के लिए (For Individual Donors)',
+        donorItems: [
+          'धारा 80G के अंतर्गत आयकर छूट',
+          'दान रसीद और फॉर्म 10BE प्रमाणपत्र',
+          'कंपनी अधिनियम के अंतर्गत बोर्ड द्वारा शासित'
+        ]
+      }
     }
   }[lang];
 
@@ -143,15 +171,38 @@ export default function GetInvolved() {
                       e.preventDefault();
                       setCsrSubmitted(true);
                     }}
-                    style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}
+                    className="csr-form"
                   >
-                    <input type="text" placeholder={t.phOrg} required style={inputStyle} />
-                    <input type="text" placeholder={t.phPerson} required style={inputStyle} />
-                    <input type="email" placeholder={t.phEmail} required style={inputStyle} />
-                    <textarea rows="3" placeholder={t.phFocus} required style={inputStyle} />
+                    <input type="text" placeholder={t.phOrg} required className="csr-input" />
+                    <input type="text" placeholder={t.phPerson} required className="csr-input" />
+                    <input type="email" placeholder={t.phEmail} required className="csr-input" />
+                    <textarea rows="3" placeholder={t.phFocus} required className="csr-input" />
                     <button type="submit" className="btn btn-primary">{t.submitBtn}</button>
                   </form>
                 )}
+              </div>
+            </div>
+          </div>
+
+          {/* CSR Partners & Individual Donors Benefits Card */}
+          <div className="svf-benefits-card reveal">
+            <div className="svf-benefits-grid">
+              <div className="svf-benefit-col">
+                <h3 className="svf-benefit-heading">{t.benefits.csrHeading}</h3>
+                <ul className="svf-benefit-list">
+                  {t.benefits.csrItems.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="svf-benefit-col">
+                <h3 className="svf-benefit-heading">{t.benefits.donorHeading}</h3>
+                <ul className="svf-benefit-list">
+                  {t.benefits.donorItems.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
@@ -160,11 +211,3 @@ export default function GetInvolved() {
     </div>
   );
 }
-
-const inputStyle = {
-  padding: '0.78rem 0.95rem',
-  borderRadius: '8px',
-  border: '1px solid #cbd5e1',
-  fontSize: '0.95rem',
-  width: '100%'
-};

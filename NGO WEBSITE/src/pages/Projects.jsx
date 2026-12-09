@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/languageContext';
 import ActivityPhoto1 from '../assets/Activity-Image1.jpeg';
@@ -27,9 +27,69 @@ const galleryImages = [
   ActivityPhoto11
 ];
 
+function AnimatedCounter({ target, isVisible, duration = 2400 }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!isVisible) return;
+
+    let frameId;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // Cubic ease-out
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setCount(Math.round(eased * target));
+
+      if (progress < 1) {
+        frameId = requestAnimationFrame(step);
+      } else {
+        setCount(target);
+      }
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
+  }, [target, isVisible, duration]);
+
+  return <>{count}</>;
+}
+
+function AnimatedDateDisplay({ isVisible }) {
+  const [dayText, setDayText] = useState('01 Sep');
+
+  useEffect(() => {
+    if (!isVisible) return;
+
+    const previewDays = ['07 Sep', '15 Sep', '23 Sep', '29 Sep'];
+    let stepIndex = 0;
+
+    const interval = setInterval(() => {
+      setDayText(previewDays[stepIndex]);
+      stepIndex += 1;
+      if (stepIndex >= previewDays.length) {
+        clearInterval(interval);
+      }
+    }, 420);
+
+    return () => clearInterval(interval);
+  }, [isVisible]);
+
+  return (
+    <span className="svf-date-stack">
+      <span className={`svf-date-line ${isVisible ? 'is-visible' : ''}`}>{dayText}</span>
+      <span className={`svf-date-line svf-date-year ${isVisible ? 'is-visible' : ''}`}>2026</span>
+    </span>
+  );
+}
+
 export default function Projects() {
   const { lang } = useLanguage();
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [statsVisible, setStatsVisible] = useState(false);
+  const statsRef = useRef(null);
 
   const t = {
     en: {
@@ -46,6 +106,15 @@ export default function Projects() {
         ['Focus Area:', 'Education & Child Welfare'],
         ['Status:', 'Completed']
       ],
+      stats: {
+        childrenTarget: 30,
+        childrenLabel: 'children reached',
+        centreTarget: 1,
+        centreLabel: 'Anganwadi centre',
+        dateLabel: 'programme date',
+        sdgCode: 'SDG 4',
+        sdgLabel: 'Quality Education'
+      },
       galleryTitle: 'Activity Photo Gallery',
       gallerySubtitle: 'Browse through 11 snapshots from our field initiatives and community drives.',
       slides: [
@@ -77,6 +146,15 @@ export default function Projects() {
         ['कार्यक्षेत्र:', 'शिक्षा एवं बाल कल्याण'],
         ['स्थिति:', 'संपन्न']
       ],
+      stats: {
+        childrenTarget: 30,
+        childrenLabel: 'बच्चों तक पहुंच',
+        centreTarget: 1,
+        centreLabel: 'आंगनवाड़ी केंद्र',
+        dateLabel: 'कार्यक्रम तिथि',
+        sdgCode: 'SDG 4',
+        sdgLabel: 'गुणवत्तापूर्ण शिक्षा'
+      },
       galleryTitle: 'गतिविधि फोटो गैलरी',
       gallerySubtitle: 'हमारे जमीनी अभियानों और सामुदायिक पहलों की 11 झलकियां देखें।',
       slides: [
@@ -105,6 +183,32 @@ export default function Projects() {
   const prevSlide = () => {
     setCurrentSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
   };
+
+  // Trigger counter & date animations when stats grid enters viewport
+  useEffect(() => {
+    const node = statsRef.current;
+    if (!node) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setStatsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setStatsVisible(true);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   // Continuous auto-advance every 3.5s (resets cleanly after manual clicks)
   useEffect(() => {
@@ -164,6 +268,37 @@ export default function Projects() {
               {t.meta.map(([label, val], idx) => (
                 <span key={idx}><strong>{label}</strong> {val}</span>
               ))}
+            </div>
+          </div>
+
+          {/* Animated Impact & Programme Metrics Strip */}
+          <div ref={statsRef} className="svf-stats-strip">
+            <div className="svf-stat-card">
+              <div className="svf-stat-value svf-stat-accent">
+                <AnimatedCounter target={t.stats.childrenTarget} isVisible={statsVisible} duration={1100} />
+              </div>
+              <div className="svf-stat-label">{t.stats.childrenLabel}</div>
+            </div>
+
+            <div className="svf-stat-card">
+              <div className="svf-stat-value svf-stat-accent">
+                <AnimatedCounter target={t.stats.centreTarget} isVisible={statsVisible} duration={700} />
+              </div>
+              <div className="svf-stat-label">{t.stats.centreLabel}</div>
+            </div>
+
+            <div className="svf-stat-card">
+              <div className="svf-stat-value svf-stat-navy">
+                <AnimatedDateDisplay isVisible={statsVisible} />
+              </div>
+              <div className="svf-stat-label">{t.stats.dateLabel}</div>
+            </div>
+
+            <div className="svf-stat-card">
+              <div className={`svf-stat-value svf-stat-navy svf-sdg-pop ${statsVisible ? 'is-visible' : ''}`}>
+                {t.stats.sdgCode}
+              </div>
+              <div className="svf-stat-label">{t.stats.sdgLabel}</div>
             </div>
           </div>
 

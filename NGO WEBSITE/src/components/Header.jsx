@@ -18,6 +18,7 @@ export default function Header() {
       about: 'About Us',
       focus: 'Our Focus Areas',
       projects: 'Projects & Activities',
+      trust: 'Trust & Transparency',
       involved: 'Get Involved',
       switchBtn: 'हिंदी में देखें',
       donate: 'Donate Now'
@@ -29,6 +30,7 @@ export default function Header() {
       about: 'हमारे बारे में',
       focus: 'हमारे प्रमुख क्षेत्र',
       projects: 'परियोजनाएं एवं गतिविधियां',
+      trust: 'विश्वास एवं पारदर्शिता',
       involved: 'जुड़ें',
       switchBtn: 'Switch to English',
       donate: 'अभी दान करें'
@@ -59,6 +61,7 @@ export default function Header() {
           <li><NavLink to="/about" onClick={closeMenu}>{t.about}</NavLink></li>
           <li><NavLink to="/focus-areas" onClick={closeMenu}>{t.focus}</NavLink></li>
           <li><NavLink to="/projects" onClick={closeMenu}>{t.projects}</NavLink></li>
+          <li><NavLink to="/trust" onClick={closeMenu}>{t.trust}</NavLink></li>
           <li><NavLink to="/get-involved" onClick={closeMenu}>{t.involved}</NavLink></li>
           <li>
             <button

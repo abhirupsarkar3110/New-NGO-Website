@@ -9,7 +9,7 @@ export default function Home() {
   const content = {
     en: {
       ticker: [
-        '★ Sampooran-Vikash Foundation (SVF) — Section 8 Non-Profit Organization (Pan-India)',
+        '★ Sampooran-Vikash Foundation (SVF) — Section 8 Non-Profit Organization | 12A & 80G Registered | CSR-1 Approved',
         '★ Recent Drive: Educational Materials & School Kits Distributed at Anganwadi Centre, Danapur (Patna)',
         '★ Join Hands in Education, Healthcare, Women Empowerment & Environmental Protection',
         '★ Official Contact: sampooranfoundation@gmail.com'
@@ -21,8 +21,15 @@ export default function Home() {
       heroLead: 'Sampooran-Vikash Foundation (SVF) works directly with vulnerable families across India to nurture healthy childhoods, empower women, and build self-reliant communities.',
       donateBtn: '♥ Donate Now',
       volunteerBtn: 'Become a Volunteer',
+      credentials: [
+        { title: 'Section 8', subtitle: 'Companies Act, 2013' },
+        { title: '12A', subtitle: 'Income tax exempt' },
+        { title: '80G', subtitle: 'Donor tax benefit' },
+        { title: 'CSR-1', subtitle: 'CSR00105465' },
+        { title: 'NGO Darpan', subtitle: 'JH/2025/0810141' }
+      ],
       causeTitle: 'Support a Grassroots Initiative',
-      causeSubtitle: 'Choose a welfare cause close to your heart. Every contribution goes directly toward community upliftment and child education.',
+      causeSubtitle: 'Choose a welfare cause close to your heart. All donations are eligible for tax exemption under Section 80G.',
       campaigns: [
         {
           tag: 'Education & Child Welfare',
@@ -75,7 +82,7 @@ export default function Home() {
     },
     hi: {
       ticker: [
-        '★ संपूर्ण-विकास फाउंडेशन (SVF) — धारा 8 गैर-लाभकारी संस्था (अखिल भारतीय)',
+        '★ संपूर्ण-विकास फाउंडेशन (SVF) — धारा 8 गैर-लाभकारी संस्था | 12A एवं 80G पंजीकृत | CSR-1 अनुमोदित',
         '★ हालिया अभियान: दानापुर (पटना) के आंगनवाड़ी केंद्र में बच्चों को शैक्षणिक सामग्री और स्कूल किट वितरित किए गए',
         '★ शिक्षा, स्वास्थ्य सेवा, महिला सशक्तिकरण और पर्यावरण संरक्षण में हमारे साथ जुड़ें',
         '★ आधिकारिक ईमेल: sampooranfoundation@gmail.com'
@@ -87,8 +94,15 @@ export default function Home() {
       heroLead: 'संपूर्ण-विकास फाउंडेशन (SVF) पूरे भारत में जरूरतमंद परिवारों के साथ मिलकर बच्चों के उज्ज्वल भविष्य, महिला सशक्तिकरण और आत्मनिर्भर समाज के निर्माण के लिए कार्य कर रहा है।',
       donateBtn: '♥ अभी दान करें',
       volunteerBtn: 'स्वयंसेवक बनें',
+      credentials: [
+        { title: 'Section 8', subtitle: 'कंपनी अधिनियम, 2013' },
+        { title: '12A', subtitle: 'आयकर से मुक्त' },
+        { title: '80G', subtitle: 'दानकर्ता कर लाभ' },
+        { title: 'CSR-1', subtitle: 'CSR00105465' },
+        { title: 'NGO Darpan', subtitle: 'JH/2025/0810141' }
+      ],
       causeTitle: 'जमीनी कल्याण अभियान का समर्थन करें',
-      causeSubtitle: 'अपने हृदय के करीब किसी सामाजिक उद्देश्य को चुनें। आपका हर योगदान सीधे बच्चों की शिक्षा और समुदाय के उत्थान में लगता है।',
+      causeSubtitle: 'अपने हृदय के करीब किसी सामाजिक उद्देश्य को चुनें। सभी दान धारा 80G के तहत कर छूट के पात्र हैं।',
       campaigns: [
         {
           tag: 'शिक्षा एवं बाल कल्याण',
@@ -179,6 +193,20 @@ export default function Home() {
                 {content.volunteerBtn}
               </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Legal & Compliance Credentials Bar */}
+      <section className="credentials-section">
+        <div className="container">
+          <div className="credentials-grid">
+            {content.credentials.map((cred, idx) => (
+              <div key={idx} className={`credential-item reveal delay-${(idx % 3) + 1}`}>
+                <h3 className="credential-title">{cred.title}</h3>
+                <p className="credential-subtitle">{cred.subtitle}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
